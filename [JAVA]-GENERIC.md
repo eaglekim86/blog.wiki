@@ -75,7 +75,7 @@ private static void unsafeAdd(List<Object> list, Object o) {
 ```
 unsafeAdd 선언부의 List를 List<Object>로 바꾸면 컴파일 에러 발생
 
-## 컬렉션에 들어갈 원소들의 자료형을 모르고 상관할 필요도 없다면 비한정적 와일드카드 자료형(unbounded wildcard type) 사용
+## 컬렉션에 들어갈 원소들의 자료형을 모르고 상관할 필요도 없다면 비한정적 와일드카드 자료형(unbounded wildcard type)을 사용해라.
 형인자를 <?>로 쓰는 것으로 형 안정성과 유연성 만족
 
 ## 예외
@@ -90,7 +90,59 @@ if (o instanceof Set) { // 무인자 자료형
 ```
 
 # 규칙24. 무점검 경고(unchecked warning)을 제거하라
+모든 무점검 경고는, 가능하다면 없애야 한다. 형 안정성 보장되어 실행중 예외가 발생하지 않을 것이다.
+
+## 상당수는 쉽게 없앨 수 있다.
+```java
+Set<Lark> exaltation = new HashSet(); 
+// warning: [unchecked] unchecked conversion 
+// found: HashSet, required: Set<Lark>
+// Set<Lark> exaltation = new HashSet();
+```
+```java
+Set<Lark> exaltation = new HashSet<Lark>(); 
+```
+위와 같이 컴파일러가 지적하는 대로 코드를 고치지만 하면 경고 메세지는 사라진다.
+
+## 제거할 수 없는 경고 메시지는 형 안정성이 확실할 때만 @SuppressWarnings("unchecked") 어노테이션(annotation)을 사용해 억제하라.
+억제하지 않은 경고 사이에 묻혀 진짜 문제가 되는 경고 메시지를 알아채지 못하는 문제가 생길 수도 있다.
+
+@SuppressWarnings는 개별 지역 변수 선언부터 클래스 전체에까지, 어떤 크기의 단위에도 적용할 수 있다. **하지만 가능한 작은 범위에 적용하라.** 보통은 변수 선언이나, 아주 짧은 메서드 또는 생성자에 붙인다. 절대로 클래스 전체에 적용하지 마라. 중요한 경고 메세지를 놓치게 될 것이다. 
+
+```java
+public <T> T[] toArray(T[] a) {
+    if (a.length < size) {
+        return (T[]) Arrays.copyOf(elements, size, a.getClass()); 
+        // warning: [unchecked] unchecked cast
+        // found: Object[], required: T[]
+        // return (T[]) Arrays.copyOf(elements, size, a.getClass()); 
+    }
+    System.arraycopy(elements, 0, a, 0, size);
+    
+    if (a.length > size) {
+        a[size] = null;
+    }
+    return a;
+}
+```
+```java
+public <T> T[] toArray(T[] a) {
+    if (a.length < size) {
+        // 아래의 형변환은 배열의 자료형이 인자로 전달된 자료형인 T[]와 같으므로 정확하다.
+        @SuppressWarnings("unchecked") T[] result = (T[]) Arrays.copyOf(elements, size, a.getClass()); 
+        return result;
+    }
+    ...
+}
+```
+
+**왜 형안정성을 위반하지 않는지 밝히는 주석을 반드시 붙여라.** 그러면 다른 사람이 코드를 쉽게 이해하고, 더욱 중요하게는, 누군가 그 코드를 수정해서 형 안정성을 깨트릴 가능성이 줄어들게 된다.
+
 # 규칙25. 배열 대신 리스트를 써라
+## 배열과 제네릭 자료형의 차이 
+1. 배열은 공변 자료형(covariant)이다.
+
+
 # 규칙26. 가능하면 제네릭 자료형으로 만들 것
 # 규칙27. 가능하면 제네릭 메서드로 만들 것
 # 규칙28. 한정적 와일드카드를 써서 API 유연셩을 높여라
