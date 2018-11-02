@@ -86,10 +86,39 @@ MySQL> SELECT 'ABC   ' like 'ABC%' AS is_same_pattern;
 
 ### 15.1.3 문자 집합(캐릭터 셋)
 
+MySQL 서버에서 각 테이블의 컬럼은 모두 서로 다른 문자집합을 사용해 문자열 값을 저장할 수 있다.
+문자 집합은 문자열을 저장하는 CHAR, VARCHAR, 그리고 TEXT 타입의 컬럼에만 설정할 수 있다.
+MySQL 에서는 최종적으로 컬럼 단위로 문자집합을 관리하지만 관리의 편의를 위해 MySQL서버와 DB, 그리고 테이블 단위로 기본 문자집합을 설정할 수 있게 기능을 제공한다. 즉 테이블의 문자집합을 UTF-8로 설정하면 컬럼의 문자집합을 별도로 지정하지 않아도 해당 테이블에 속한 컬럼은 UTF-8문자 집합을 사용한다. 물론 테이블의 기본 문자집합이 UTF-8이라 하더라도 각 칼럼에 대해 문자집합을 EUC-KR이나 ASCII등을 별도 지정할 수도 있다.
 
+MySQL에서 설정 가능한 Character set 관련 변수들은 아래와 같은 것들이 있다.
+- #### character_set_system (설정 불가능 변수) 
+  - MySQL 서버가 Identifier를 저장할 때 사용하는 Character set이며, 이 값은 섧정 불가능하고 항상 utf8로 설정되어 있다
+- #### character-set-server
+  - MySQL 서버의 기본 Character set
+- #### character_set_client
+  - MySQL 클라이언트의 기본 Character set
+- #### character_set_connection
+  - 쿼리 문장에서 인트로듀서가 없는 리터럴 또는 Number를 String으로 변환할 때 사용하는 Character set
+- #### character_set_database
+  - MySQL 데이터베이스의 Default Character set
+- #### character_set_filesystem 
+  - LOAD DATA INFILE ... 또는 SELECT ... INTO OUTFILE 문장이 실행될 때, 파일의 읽고 쓰기에 사용되는 Character set
+- #### character_set_results
+  - MySQL 서버가 쿼리의 처리 결과를 클라이언트로 보낼 때 사용하는 Character set
 
 #### 클라이언트로부터 쿼리를 요청했을 때의 문자집합 변환
+쿼리 실행 요청시 사용자가 요청한 쿼리 문장은 현재 character_set_client인데,
+MySQL 서버는 이 쿼리 문장의 문자 셋을 character_set_connection 으로 변환 후 실행
+만약, character_set_client와 character_set_connection이 동일할 경우 변환 없음
+
 #### 처리 결과를 클라이언트로 전송할 때의 문자집합 변환
+쿼리 결과 전송시 컬럼의 문자셋이 Latin2인데, character_set_results가 Latin1이라면
+MySQL 서버는 컬럼의 값을 Latin2에서 Latin1으로 변환해서 리턴하며,
+만약, 컬럼과 Character_set_results가 동일한 문자셋이면 변환 없음
+
+#### 문자집합의 적용 범위 및 클라이언틑와 서버 간의 문자집합 변환
+![문자집합의 적용 범위 및 클라이언틑와 서버 간의 문자집합 변환](https://oss.navercorp.com/vss/real-mysql/blob/master/images/ch_15_01.png)
+
 ### 15.1.4 콜레이션(Collation)
 ### 15.1.5 문자열 이스케이프 처리
 
